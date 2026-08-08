@@ -1,0 +1,42 @@
+name: Build & Publish to YouTube
+
+# 手動実行 + 毎日 09:00 JST(00:00 UTC)の定期実行
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # 秘密情報は GitHub Secrets から復元する(リポジトリには絶対に置かない)
+      #   CLIENT_SECRET_JSON : Google OAuth クライアントの JSON まるごと
+      #   TOKEN_JSON         : 一度ローカルで `ytauto auth` して得た token.json まるごと
+      - name: Restore credentials
+        env:
+          CLIENT_SECRET_JSON: ${{ secrets.CLIENT_SECRET_JSON }}
+          TOKEN_JSON: ${{ secrets.TOKEN_JSON }}
+        run: |
+          printf '%s' "$CLIENT_SECRET_JSON" > client_secret.json
+          printf '%s' "$TOKEN_JSON" > token.json
+
+      - name: Build & upload
+        run: python -m ytauto.cli run --config config/config.yaml
+        env:
+          PYTHONPATH: src
+
+      # token.json は自動リフレッシュで更新されうるが、Actions 上の変更は破棄される。
+      # 長期運用では refresh token の失効に注意(README の「無人運用」を参照)。

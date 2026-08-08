@@ -1,0 +1,31 @@
+# --- Secrets / credentials (NEVER commit these) ---
+client_secret*.json
+token.json
+*.token
+.env
+secrets/
+
+# --- Generated media ---
+output/*
+!output/.gitkeep
+
+# --- User-provided source assets (large, keep out of git) ---
+assets/videos/*
+assets/bgm/*
+!assets/videos/.gitkeep
+!assets/bgm/.gitkeep
+
+# --- Working / temp files ---
+.work/
+*.tmp
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# --- Local config override ---
+config/config.local.yaml

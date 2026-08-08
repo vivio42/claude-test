@@ -1,0 +1,64 @@
+# =============================================================
+#  YouTube 動画自動編集 & 配信 設定ファイル
+#  cp config/config.example.yaml config/config.yaml して編集してください
+# =============================================================
+
+video:
+  # 出力ファイルパス
+  output: "output/final.mp4"
+
+  # 出力の解像度 / フレームレート（全素材はこれに正規化されます）
+  width: 1920
+  height: 1080
+  fps: 30
+
+  # 編集する素材を「上から順に」結合します。
+  # type: video または image
+  clips:
+    - type: video
+      path: "assets/videos/intro.mp4"
+      # trim: 素材の start 秒〜end 秒だけを使う（省略で全体）
+      start: 0
+      end: 8
+    - type: image
+      path: "assets/videos/slide1.png"
+      duration: 5          # 静止画は表示秒数を指定
+    - type: video
+      path: "assets/videos/main.mp4"
+      # start/end 省略 = 全体を使用
+
+  # BGM（省略可）。動画の長さにあわせて自動でループ/カットします。
+  bgm:
+    path: "assets/bgm/track.mp3"
+    volume: 0.15           # 0.0〜1.0（元の映像音声とミックス）
+    fade_out: 3           # 末尾のフェードアウト秒数（0で無効）
+
+  # 全体の末尾フェード（映像）
+  fade_out: 1
+
+# -------------------------------------------------------------
+# YouTube アップロードのメタデータ
+# -------------------------------------------------------------
+youtube:
+  title: "自動生成テスト動画"
+  description: |
+    この動画は自動編集パイプラインで生成されました。
+
+    #自動化 #YouTube
+  tags:
+    - 自動化
+    - 動画編集
+  # https://developers.google.com/youtube/v3/docs/videoCategories
+  category_id: "22"        # 22 = People & Blogs
+  # public / unlisted / private
+  privacy_status: "private"
+  # 予約公開したい場合（privacy_status: private とセットで使用）。省略で即時。
+  # publish_at: "2026-08-10T09:00:00+09:00"
+  made_for_kids: false
+
+# -------------------------------------------------------------
+# 認証まわり（秘密情報はこのファイルに書かない。パスだけ指定）
+# -------------------------------------------------------------
+auth:
+  client_secret_file: "client_secret.json"   # Google Cloud で取得した OAuth クライアント
+  token_file: "token.json"                    # 初回認可後に自動生成（再利用される）
