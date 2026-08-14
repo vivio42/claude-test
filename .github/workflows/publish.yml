@@ -1,10 +1,10 @@
-name: Build & Publish to YouTube
+name: Build & Publish to YouTube (manual assets)
 
-# 手動実行 + 毎日 09:00 JST(00:00 UTC)の定期実行
+# 手持ち素材(assets/)を編集してアップロードする手動ワークフロー。
+# 自動生成の定期投稿は daily-it.yml が担当するため、こちらは手動実行のみ
+# (毎日 2 本投稿されるのを防ぐため schedule は付けていません)。
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 0 * * *"
 
 jobs:
   publish:

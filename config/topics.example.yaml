@@ -1,0 +1,185 @@
+# =============================================================
+#  IT トピック(ネタ)一覧  ―  1 トピック = 1 動画
+#  cp config/topics.example.yaml config/topics.yaml して編集/追加してください。
+#
+#  各トピック:
+#    id          : 一意なID(投稿履歴の管理に使用)
+#    title       : 動画タイトル(YouTube のタイトルになる。100文字以内)
+#    description : 動画説明(generate.description_footer が末尾に付きます)
+#    tags        : 動画タグ(generate.default_tags と結合されます)
+#    slides[]    : heading(見出し) + bullets(箇条書き)。上から順に表示。
+#
+#  ローテーション:
+#    generate.selection: date  → 日付で自動ローテ(このリストを毎日1つずつ巡回)
+#    generate.selection: queue → 未投稿を上から順に(投稿履歴を state に記録)
+# =============================================================
+
+topics:
+  - id: "http-status-codes"
+    title: "3分でわかる HTTP ステータスコード(200/404/500)"
+    description: |
+      Web でよく見る 200・404・500 などのステータスコードの意味を、
+      先頭の数字の分類からまとめて整理します。
+    tags: ["HTTP", "Web", "ネットワーク", "初心者"]
+    slides:
+      - heading: "ステータスコードとは?"
+        bullets:
+          - "サーバがリクエストの結果を3桁の数字で返す仕組み"
+          - "先頭の数字(1〜5)で大まかな分類がわかる"
+          - "ブラウザや API のデバッグで必ず役立つ"
+      - heading: "分類:先頭の数字で読む"
+        bullets:
+          - "2xx 成功 / 3xx リダイレクト"
+          - "4xx クライアント側のエラー"
+          - "5xx サーバ側のエラー"
+      - heading: "よく出る3つ"
+        bullets:
+          - "200 OK … 正常に処理できた"
+          - "404 Not Found … 対象が存在しない"
+          - "500 Internal Server Error … サーバ内部で失敗"
+      - heading: "まとめ"
+        bullets:
+          - "まず先頭の数字で当たりをつける"
+          - "4xx は自分のリクエストを疑う"
+          - "5xx はサーバ/ログを確認"
+
+  - id: "git-rebase-vs-merge"
+    title: "git rebase と merge の違いを図解でスッキリ理解"
+    description: |
+      「rebase と merge どっちを使う?」の疑問に答えます。
+      履歴の見え方と使い分けの基準を整理します。
+    tags: ["Git", "バージョン管理", "開発"]
+    slides:
+      - heading: "どちらもブランチを統合する"
+        bullets:
+          - "merge: 2つの履歴を1つのコミットで合流"
+          - "rebase: コミットを付け替えて一直線にする"
+      - heading: "履歴の見え方"
+        bullets:
+          - "merge は分岐が残る(事実に忠実)"
+          - "rebase は直線的で読みやすい"
+          - "rebase は履歴を書き換える点に注意"
+      - heading: "使い分けの目安"
+        bullets:
+          - "共有済みブランチ → merge が安全"
+          - "手元の未 push ブランチの整理 → rebase"
+          - "チームの運用ルールに合わせるのが最優先"
+
+  - id: "sql-index-basics"
+    title: "SQL が遅い?インデックスの基本と効かせ方"
+    description: |
+      データベースが遅いときにまず疑うインデックスの基礎を解説します。
+    tags: ["SQL", "データベース", "パフォーマンス"]
+    slides:
+      - heading: "インデックスとは"
+        bullets:
+          - "本の索引と同じ。全走査を避けて速く探す仕組み"
+          - "WHERE / JOIN / ORDER BY の列に効く"
+      - heading: "効かないと遅い理由"
+        bullets:
+          - "インデックスが無いと全行スキャン(Seq Scan)"
+          - "行数が増えるほど線形に遅くなる"
+      - heading: "貼るときの注意"
+        bullets:
+          - "更新が多い列は書き込みコストも増える"
+          - "複合インデックスは列の順序が重要"
+          - "EXPLAIN で実際の実行計画を確認する"
+
+  - id: "http-vs-https"
+    title: "HTTP と HTTPS の違い ― TLS で何が守られる?"
+    description: |
+      鍵マークの正体、TLS が守ってくれるものを整理します。
+    tags: ["セキュリティ", "HTTPS", "TLS", "ネットワーク"]
+    slides:
+      - heading: "違いは『暗号化』"
+        bullets:
+          - "HTTP は平文。盗聴・改ざんに弱い"
+          - "HTTPS は TLS で通信を暗号化する"
+      - heading: "TLS が守る3つ"
+        bullets:
+          - "盗聴防止(暗号化)"
+          - "改ざん検知(完全性)"
+          - "なりすまし防止(サーバ証明書)"
+      - heading: "覚えておくこと"
+        bullets:
+          - "鍵マーク=通信の暗号化。中身の安全は別問題"
+          - "証明書の発行元(認証局)で相手を確認"
+
+  - id: "docker-image-vs-container"
+    title: "Docker のイメージとコンテナ、何が違う?"
+    description: |
+      混同しがちな『イメージ』と『コンテナ』の関係を整理します。
+    tags: ["Docker", "コンテナ", "インフラ"]
+    slides:
+      - heading: "設計図と実体"
+        bullets:
+          - "イメージ = 実行環境の設計図(読み取り専用)"
+          - "コンテナ = イメージから起動した実体(動くプロセス)"
+      - heading: "1つのイメージから何個でも"
+        bullets:
+          - "同じイメージから複数コンテナを起動できる"
+          - "コンテナは使い捨て。壊れても作り直せる"
+      - heading: "よく使う流れ"
+        bullets:
+          - "build でイメージを作る"
+          - "run でコンテナとして起動する"
+          - "変更を残すなら volume やイメージ再ビルド"
+
+  - id: "rest-api-basics"
+    title: "REST API の基本 ― GET/POST/PUT/DELETE の使い分け"
+    description: |
+      API 設計の土台になる REST の考え方と HTTP メソッドを解説します。
+    tags: ["API", "REST", "Web開発"]
+    slides:
+      - heading: "REST とは"
+        bullets:
+          - "リソース(データ)を URL で表す設計スタイル"
+          - "操作は HTTP メソッドで表現する"
+      - heading: "メソッドの役割"
+        bullets:
+          - "GET 取得 / POST 作成"
+          - "PUT・PATCH 更新 / DELETE 削除"
+      - heading: "設計のコツ"
+        bullets:
+          - "URL は名詞(/users/123)、動詞は使わない"
+          - "ステータスコードで結果を正しく返す"
+          - "べき等性(同じ操作を繰り返しても安全か)を意識"
+
+  - id: "cache-basics"
+    title: "キャッシュの基本 ― なぜ速くなる?どこで詰まる?"
+    description: |
+      Web を速くするキャッシュの考え方と『詰まりどころ』を解説します。
+    tags: ["パフォーマンス", "キャッシュ", "Web"]
+    slides:
+      - heading: "キャッシュ=結果の使い回し"
+        bullets:
+          - "計算や取得の結果を一時保存して再利用する"
+          - "同じ処理を繰り返さないので速くなる"
+      - heading: "どこに置く?"
+        bullets:
+          - "ブラウザ / CDN / アプリ / DB の前段"
+          - "近い場所ほど速いが、鮮度管理が難しい"
+      - heading: "難しさは『無効化』"
+        bullets:
+          - "古いデータを返さないよう期限や更新戦略が必要"
+          - "『キャッシュ破棄』はエンジニアの永遠の課題"
+
+  - id: "process-vs-thread"
+    title: "プロセスとスレッドの違いを一気に理解"
+    description: |
+      並行処理の基礎、プロセスとスレッドの違いと使い所を解説します。
+    tags: ["OS", "並行処理", "基礎"]
+    slides:
+      - heading: "メモリ空間の違い"
+        bullets:
+          - "プロセス = 独立したメモリ空間を持つ"
+          - "スレッド = 同じプロセス内でメモリを共有する"
+      - heading: "トレードオフ"
+        bullets:
+          - "プロセスは安全だが生成コストが高い"
+          - "スレッドは軽いが競合(データ競合)に注意"
+      - heading: "使い所"
+        bullets:
+          - "隔離したい処理 → プロセス"
+          - "軽い並行処理 → スレッド / 非同期"
+          - "共有データにはロックや不変設計を"

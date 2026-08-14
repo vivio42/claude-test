@@ -1,0 +1,64 @@
+name: Daily IT video (generate & publish)
+
+# IT ネタからスライド動画を自動生成して YouTube に投稿する（1日1本）。
+# 手動実行 + 毎日 09:00 JST（00:00 UTC）の定期実行。
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "投稿するトピックID（空なら選択方式に従う）"
+        required: false
+        default: ""
+  schedule:
+    - cron: "0 0 * * *"
+
+# 直列化（前回実行と重ならないように）
+concurrency:
+  group: daily-it
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # ffmpeg（編集）と日本語フォント（スライド描画）
+      - name: Install ffmpeg & Japanese fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-cjk
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # 秘密情報は GitHub Secrets から復元する（リポジトリには絶対に置かない）
+      #   CLIENT_SECRET_JSON : Google OAuth クライアントの JSON まるごと
+      #   TOKEN_JSON         : 一度ローカルで `ytauto auth` して得た token.json まるごと
+      - name: Restore credentials
+        env:
+          CLIENT_SECRET_JSON: ${{ secrets.CLIENT_SECRET_JSON }}
+          TOKEN_JSON: ${{ secrets.TOKEN_JSON }}
+        run: |
+          printf '%s' "$CLIENT_SECRET_JSON" > client_secret.json
+          printf '%s' "$TOKEN_JSON" > token.json
+
+      - name: Generate & upload today's video
+        env:
+          PYTHONPATH: src
+          TOPIC: ${{ github.event.inputs.topic }}
+        run: |
+          if [ -n "$TOPIC" ]; then
+            python -m ytauto.cli daily --topic "$TOPIC"
+          else
+            python -m ytauto.cli daily
+          fi
+
+      # 補足:
+      # - selection: date（既定）なら状態ファイル不要で毎日別のトピックになります。
+      # - selection: queue を使う場合、投稿履歴(output/.posted.json)は実行ごとに
+      #   消えるため、履歴を保持したいなら date 方式を推奨します。

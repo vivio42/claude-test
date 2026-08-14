@@ -29,3 +29,6 @@ venv/
 
 # --- Local config override ---
 config/config.local.yaml
+# ユーザー個別の設定（example をコピーして作る）はコミットしない
+config/config.yaml
+config/topics.yaml

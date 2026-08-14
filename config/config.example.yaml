@@ -7,37 +7,85 @@ video:
   # 出力ファイルパス
   output: "output/final.mp4"
 
-  # 出力の解像度 / フレームレート（全素材はこれに正規化されます）
+  # 出力の解像度 / フレームレート（全素材/スライドはこれに正規化されます）
   width: 1920
   height: 1080
   fps: 30
 
-  # 編集する素材を「上から順に」結合します。
+  # 【手動編集する場合のみ】編集する素材を「上から順に」結合します。
+  # generate セクションを使う自動生成では clips は不要（空でOK）です。
   # type: video または image
-  clips:
-    - type: video
-      path: "assets/videos/intro.mp4"
-      # trim: 素材の start 秒〜end 秒だけを使う（省略で全体）
-      start: 0
-      end: 8
-    - type: image
-      path: "assets/videos/slide1.png"
-      duration: 5          # 静止画は表示秒数を指定
-    - type: video
-      path: "assets/videos/main.mp4"
-      # start/end 省略 = 全体を使用
+  # clips:
+  #   - type: video
+  #     path: "assets/videos/intro.mp4"
+  #     start: 0            # trim: start 秒〜end 秒だけ使う（省略で全体）
+  #     end: 8
+  #   - type: image
+  #     path: "assets/videos/slide1.png"
+  #     duration: 5         # 静止画は表示秒数を指定
 
   # BGM（省略可）。動画の長さにあわせて自動でループ/カットします。
-  bgm:
-    path: "assets/bgm/track.mp3"
-    volume: 0.15           # 0.0〜1.0（元の映像音声とミックス）
-    fade_out: 3           # 末尾のフェードアウト秒数（0で無効）
+  # 自動生成のスライド動画に BGM を付けたい場合もここで指定できます。
+  # bgm:
+  #   path: "assets/bgm/track.mp3"
+  #   volume: 0.15          # 0.0〜1.0
+  #   fade_out: 3           # 末尾のフェードアウト秒数（0で無効）
 
   # 全体の末尾フェード（映像）
   fade_out: 1
 
 # -------------------------------------------------------------
+# 【自動生成】IT ネタからスライド動画を作る設定（1日1投稿向け）
+#   このセクションがあると `gen` / `daily` コマンドが使えます。
+# -------------------------------------------------------------
+generate:
+  # トピック（ネタ）の一覧ファイル
+  topics_file: "config/topics.yaml"
+  # 投稿履歴を記録するファイル（gitignore 済み。queue 方式で使用）
+  state_file: "output/.posted.json"
+
+  # スライド左上に出すブランド/チャンネル名
+  brand: "IT 3分メモ"
+
+  # 今日どのトピックを出すか:
+  #   date  … 日付で決定的にローテーション（状態不要。CI/cron 向け・おすすめ）
+  #   queue … 未投稿を上から順に（state_file に履歴を記録）
+  selection: "date"
+
+  # フォント（空なら Noto Sans CJK 等の日本語フォントを自動検出）
+  font: ""
+  font_bold: ""
+
+  # 配色（6桁の16進。# は不要）
+  theme:
+    bg_top: "0d1b2a"
+    bg_bottom: "1b263b"
+    accent: "4cc9f0"
+    text: "e0e1dd"
+    muted: "9aa5b1"
+
+  # 各スライドの表示秒数
+  title_seconds: 4
+  slide_seconds: 6
+  outro_seconds: 4
+
+  show_date: true                       # タイトルに日付を表示
+  outro_text: "チャンネル登録で毎日1本、IT解説"
+  title_suffix: ""                      # 例: " | IT 3分メモ"（タイトル末尾に付与）
+
+  # 各動画の説明文の末尾に付ける定型文
+  description_footer: |
+    ────────────
+    毎日1本、ITの話題をやさしく解説しています。
+    #IT #エンジニア #プログラミング
+  # 全動画に共通で付けるタグ（トピック側のタグと結合）
+  default_tags: ["IT", "プログラミング", "エンジニア", "技術解説"]
+
+# -------------------------------------------------------------
 # YouTube アップロードのメタデータ
+#   ※ daily/gen（自動生成）では title/description/tags はトピックから
+#     自動生成されるため、ここの値は編集モード(build/run)用のフォールバックです。
+#     privacy_status / category_id / publish_at は自動生成でも使われます。
 # -------------------------------------------------------------
 youtube:
   title: "自動生成テスト動画"
@@ -50,7 +98,7 @@ youtube:
     - 動画編集
   # https://developers.google.com/youtube/v3/docs/videoCategories
   category_id: "22"        # 22 = People & Blogs
-  # public / unlisted / private
+  # public / unlisted / private（まずは private で挙動確認を推奨）
   privacy_status: "private"
   # 予約公開したい場合（privacy_status: private とセットで使用）。省略で即時。
   # publish_at: "2026-08-10T09:00:00+09:00"

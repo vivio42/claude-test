@@ -80,10 +80,41 @@ class AuthConfig:
 
 
 @dataclass
+class Theme:
+    """スライドの配色(6 桁 16 進)."""
+    bg_top: str = "0d1b2a"
+    bg_bottom: str = "1b263b"
+    accent: str = "4cc9f0"
+    text: str = "e0e1dd"
+    muted: str = "9aa5b1"
+
+
+@dataclass
+class GenerateConfig:
+    """スライド動画の自動生成に関する設定."""
+    topics_file: str = "config/topics.yaml"
+    state_file: str = "output/.posted.json"
+    brand: str = "IT メモ"
+    font: str = ""            # 空なら CJK フォントを自動検出
+    font_bold: str = ""       # 空なら font / 自動検出
+    theme: Theme = field(default_factory=Theme)
+    title_seconds: float = 4.0
+    outro_seconds: float = 4.0
+    slide_seconds: float = 6.0
+    show_date: bool = True
+    outro_text: str = "チャンネル登録で毎日1本、IT解説"
+    title_suffix: str = ""
+    description_footer: str = ""
+    default_tags: list[str] = field(default_factory=list)
+    selection: str = "date"   # "date"(日付ローテ) | "queue"(未投稿を順に)
+
+
+@dataclass
 class Config:
     video: VideoConfig
     youtube: YouTubeConfig
     auth: AuthConfig
+    generate: GenerateConfig | None = None
 
 
 def _clip_from(raw: dict[str, Any]) -> Clip:
@@ -110,10 +141,16 @@ def load_config(path: str) -> Config:
     if "youtube" not in data:
         raise ConfigError("設定に 'youtube' セクションがありません")
 
+    has_generate = bool(data.get("generate"))
+
     v = data["video"]
     clips = [_clip_from(c) for c in v.get("clips", [])]
-    if not clips:
-        raise ConfigError("video.clips が空です。最低 1 つの素材を指定してください")
+    # generate(自動生成)を使う場合、クリップはスライドから作られるので
+    # config 側の video.clips は空でよい。
+    if not clips and not has_generate:
+        raise ConfigError(
+            "video.clips が空です。最低 1 つの素材を指定するか、generate セクションを設定してください"
+        )
 
     bgm = None
     if v.get("bgm") and v["bgm"].get("path"):
@@ -150,9 +187,45 @@ def load_config(path: str) -> Config:
         token_file=a.get("token_file", "token.json"),
     )
 
+    generate = _generate_from(data.get("generate")) if has_generate else None
+
     # バリデーション
     for c in clips:
         c.validate()
     youtube.validate()
 
-    return Config(video=video, youtube=youtube, auth=auth)
+    return Config(video=video, youtube=youtube, auth=auth, generate=generate)
+
+
+def _generate_from(raw: dict[str, Any]) -> GenerateConfig:
+    """generate セクションを GenerateConfig に変換する."""
+    t = raw.get("theme", {}) or {}
+    defaults = Theme()
+    theme = Theme(
+        bg_top=str(t.get("bg_top", defaults.bg_top)),
+        bg_bottom=str(t.get("bg_bottom", defaults.bg_bottom)),
+        accent=str(t.get("accent", defaults.accent)),
+        text=str(t.get("text", defaults.text)),
+        muted=str(t.get("muted", defaults.muted)),
+    )
+    d = GenerateConfig()
+    selection = str(raw.get("selection", d.selection))
+    if selection not in ("date", "queue"):
+        raise ConfigError(f"generate.selection は date か queue: {selection!r}")
+    return GenerateConfig(
+        topics_file=raw.get("topics_file", d.topics_file),
+        state_file=raw.get("state_file", d.state_file),
+        brand=raw.get("brand", d.brand),
+        font=raw.get("font", d.font),
+        font_bold=raw.get("font_bold", d.font_bold),
+        theme=theme,
+        title_seconds=float(raw.get("title_seconds", d.title_seconds)),
+        outro_seconds=float(raw.get("outro_seconds", d.outro_seconds)),
+        slide_seconds=float(raw.get("slide_seconds", d.slide_seconds)),
+        show_date=bool(raw.get("show_date", d.show_date)),
+        outro_text=raw.get("outro_text", d.outro_text),
+        title_suffix=raw.get("title_suffix", d.title_suffix),
+        description_footer=raw.get("description_footer", d.description_footer),
+        default_tags=list(raw.get("default_tags", []) or []),
+        selection=selection,
+    )
